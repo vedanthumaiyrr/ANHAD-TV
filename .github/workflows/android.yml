@@ -4,7 +4,8 @@ name: Build ANHAD Android App
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -22,7 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -30,9 +31,12 @@ jobs:
 
       - name: Build ANHAD APK
         working-directory: ANHAD_TV_Starter
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: ANHAD-debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: ANHAD_TV_Starter/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
